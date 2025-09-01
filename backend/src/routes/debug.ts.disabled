@@ -1,0 +1,115 @@
+/**
+ * Debug and monitoring endpoints for error tracking
+ */
+
+import { Router } from 'express';
+import { asyncHandler } from '../middleware/errorHandler';
+import { logger } from '../utils/logger';
+import { gracefulDegradationService } from '../services/GracefulDegradationService';
+import { ApiResponse } from '../../../shared/src/types/ApiTypes';
+
+const router = Router();
+
+/**
+ * Get recent logs for debugging
+ */
+router.get('/logs', asyncHandler(async (req: Request, res: Response) => {
+  const count = parseInt(req.query.count as string) || 50;
+  const level = req.query.level as string;
+  const requestId = req.query.requestId as string;
+  
+  let logs;
+  
+  if (requestId) {
+    logs = logger.getLogsByRequestId(requestId);
+  } else if (level !== undefined) {
+    const logLevel = parseInt(level);
+    logs = logger.getLogsByLevel(logLevel);
+  } else {
+    logs = logger.getRecentLogs(count);
+  }
+  
+  const response: ApiResponse<typeof logs> = {
+    success: true,
+    data: logs
+  };
+  
+  res.json(response);
+}));
+
+/**
+ * Get service health status
+ */
+router.get('/health', asyncHandler(async (req: Request, res: Response) => {
+  const statuses = await gracefulDegradationService.performHealthCheck();
+  
+  const response: ApiResponse<typeof statuses> = {
+    success: true,
+    data: statuses
+  };
+  
+  res.json(response);
+}));
+
+/**
+ * Reset service status
+ */
+router.post('/reset-service/:serviceName', asyncHandler(async (req: Request, res: Response) => {
+  const { serviceName } = req.params;
+  
+  gracefulDegradationService.resetServiceStatus(serviceName);
+  
+  const response: ApiResponse<{ message: string }> = {
+    success: true,
+    data: { message: `Service ${serviceName} status reset successfully` }
+  };
+  
+  res.json(response);
+}));
+
+/**
+ * Clear cache
+ */
+router.delete('/cache/:key?', asyncHandler(async (req: Request, res: Response) => {
+  const { key } = req.params;
+  
+  gracefulDegradationService.clearCache(key);
+  
+  const response: ApiResponse<{ message: string }> = {
+    success: true,
+    data: { message: key ? `Cache key ${key} cleared` : 'All cache cleared' }
+  };
+  
+  res.json(response);
+}));
+
+/**
+ * Export logs
+ */
+router.get('/export-logs', asyncHandler(async (req: Request, res: Response) => {
+  const logs = logger.exportLogs();
+  
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Content-Disposition', 'attachment; filename="error-logs.json"');
+  res.send(logs);
+}));
+
+/**
+ * Test error handling
+ */
+router.post('/test-error', asyncHandler(async (req: Request, res: Response) => {
+  const { type } = req.body;
+  
+  switch (type) {
+    case 'validation':
+      throw new Error('Test validation error');
+    case 'database':
+      throw new Error('Test database error');
+    case 'external':
+      throw new Error('Test external service error');
+    default:
+      throw new Error('Test generic error');
+  }
+}));
+
+export default router;

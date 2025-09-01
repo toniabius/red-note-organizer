@@ -1,0 +1,133 @@
+{
+  "name": "red-note-organizer",
+  "version": "1.0.0",
+  "description": "A tool to organize and categorize saved Red Note posts",
+  "main": "dist/electron/main.js",
+  "homepage": "./",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend",
+    "shared"
+  ],
+  "scripts": {
+    "install:all": "npm install && npm run install:frontend && npm run install:backend && npm run install:shared",
+    "install:frontend": "cd frontend && npm install",
+    "install:backend": "cd backend && npm install",
+    "install:shared": "cd shared && npm install",
+    "build": "npm run build:shared && npm run build:backend && npm run build:frontend && npm run build:electron",
+    "build:frontend": "cd frontend && npm run build",
+    "build:backend": "cd backend && npm run build",
+    "build:shared": "cd shared && npm run build",
+    "build:electron": "tsc -p electron/tsconfig.json",
+    "build:prod": "npm run clean && npm run build",
+    "clean": "rimraf dist build frontend/build backend/dist shared/dist",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:frontend": "cd frontend && npm start",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:shared": "cd shared && npm run dev",
+    "dev:electron": "concurrently \"npm run dev:backend\" \"npm run build:electron\" \"electron dist/electron/main.js\"",
+    "test": "npm run test:shared && npm run test:backend && npm run test:frontend",
+    "test:frontend": "cd frontend && npm test -- --watchAll=false",
+    "test:backend": "cd backend && npm test",
+    "test:shared": "cd shared && npm test",
+    "package": "npm run build:prod && electron-builder",
+    "package:win": "npm run build:prod && electron-builder --win",
+    "package:mac": "npm run build:prod && electron-builder --mac",
+    "package:linux": "npm run build:prod && electron-builder --linux",
+    "dist": "npm run build:prod && electron-builder --publish=never",
+    "publish": "npm run build:prod && electron-builder --publish=always"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0",
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1",
+    "electron-is-dev": "^2.0.0",
+    "electron-updater": "^6.1.7",
+    "rimraf": "^5.0.5",
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0"
+  },
+  "keywords": [
+    "red-note",
+    "organizer",
+    "posts",
+    "categorization"
+  ],
+  "author": "",
+  "license": "MIT",
+  "build": {
+    "appId": "com.rednotorganizer.app",
+    "productName": "Red Note Organizer",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "frontend/build/**/*",
+      "backend/dist/**/*",
+      "shared/dist/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "assets/",
+        "to": "assets/",
+        "filter": ["**/*"]
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "assets/icons/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["x64", "arm64"]
+        },
+        {
+          "target": "zip",
+          "arch": ["x64", "arm64"]
+        }
+      ]
+    },
+    "win": {
+      "icon": "assets/icons/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64", "ia32"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64", "ia32"]
+        }
+      ]
+    },
+    "linux": {
+      "icon": "assets/icons/icon.png",
+      "category": "Office",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": ["x64"]
+        },
+        {
+          "target": "deb",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "your-github-username",
+      "repo": "red-note-organizer"
+    }
+  }
+}

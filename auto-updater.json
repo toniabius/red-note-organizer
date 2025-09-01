@@ -1,0 +1,14 @@
+{
+  "provider": "github",
+  "owner": "your-github-username",
+  "repo": "red-note-organizer",
+  "private": false,
+  "releaseType": "release",
+  "publishAutoUpdate": true,
+  "updaterCacheDirName": "red-note-organizer-updater",
+  "allowPrerelease": false,
+  "allowDowngrade": false,
+  "requestHeaders": {
+    "User-Agent": "Red Note Organizer Auto Updater"
+  }
+}
